@@ -1,62 +1,36 @@
+"""KVM edge CLI — generic command surface from the shared urisysedge.cli builder;
+pack composition lives in .runtime (urisysedge.compose)."""
+
 from __future__ import annotations
 
 import argparse
-import json
 import os
 
-from urisysedge.http import serve as http_serve
+from urisysedge.cli import build_edge_cli
 
-from .runtime import build_runtime, load_urisys_env, run_flow
+from .runtime import build_runtime as _build_runtime, load_urisys_env
 
 
-def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="urisys-kvm")
-    p.add_argument("--packs", default="kvm,him,ocr,llm")
-    p.add_argument("--config", default=os.environ.get("URISYS_CONFIG", "config/kvm-profile.json"))
-    p.add_argument("--events", default="data/events.jsonl")
-    sub = p.add_subparsers(dest="cmd", required=True)
+def _add_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--packs", default="kvm,him,ocr,llm")
+    parser.add_argument("--bundle", default=None, help="UriBundle Markpact; packs are derived from its imported contracts.")
+    parser.add_argument("--config", default=os.environ.get("URISYS_CONFIG", "config/kvm-profile.json"))
+    parser.add_argument("--events", default="data/events.jsonl")
 
-    c = sub.add_parser("call")
-    c.add_argument("uri")
-    c.add_argument("--payload", default="{}")
-    c.add_argument("--approve", action="store_true")
-    c.add_argument("--dry-run", action="store_true")
-    c.add_argument("--allow-real", action="store_true")
 
-    s = sub.add_parser("serve")
-    s.add_argument("--host", default="0.0.0.0")
-    s.add_argument("--port", type=int, default=8794)
-
-    f = sub.add_parser("flow")
-    f.add_argument("path")
-    f.add_argument("--approve", action="store_true")
-    f.add_argument("--dry-run", action="store_true")
-    f.add_argument("--allow-real", action="store_true")
-
-    args = p.parse_args(argv)
+def _runtime(args: argparse.Namespace):
     load_urisys_env()
-    rt = build_runtime(args)
+    return _build_runtime(args)
 
-    if args.cmd == "serve":
-        http_serve(rt, args.host, args.port, service="urikvm")
-        return 0
 
-    context = {
-        "approved": args.approve,
-        "dry_run": args.dry_run,
-        "allow_real": args.allow_real,
-    }
-    if args.cmd == "call":
-        res = rt.call(args.uri, json.loads(args.payload), context)
-        print(json.dumps(res, indent=2, ensure_ascii=False))
-        return 0 if res.get("ok") else 1
-
-    if args.cmd == "flow":
-        res = run_flow(rt, args.path, context)
-        print(json.dumps(res, indent=2, ensure_ascii=False))
-        return 0 if all(r.get("ok") for r in res) else 1
-
-    return 2
+main = build_edge_cli(
+    "urisys-kvm",
+    _runtime,
+    service="urikvm",
+    default_port=8794,
+    allow_real=True,
+    add_arguments=_add_arguments,
+)
 
 
 if __name__ == "__main__":
