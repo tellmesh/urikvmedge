@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urikvmedge"
+version = "0.1.0"
+description = "KVM docker bundle CLI (urisys-kvm) — composes urikvm/him/ocr/llm packs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = [
+  "urisysedge>=0.1.0",
+  "urioperators>=0.1.0",
+  "urikvm>=0.1.0",
+  "urihim>=0.1.0",
+  "uriocr>=0.1.0",
+  "urillm[vision]>=0.1.0",
+]
+
+[project.optional-dependencies]
+real = ["pyautogui>=0.9.54", "mss>=9.0", "pytesseract>=0.3.10", "Pillow>=10.0", "litellm>=1.40"]
+
+[tool.uv.sources]
+urisysedge = { path = "../urisysedge", editable = true }
+urioperators = { path = "../urioperators", editable = true }
+urikvm = { path = "../urikvm", editable = true }
+urihim = { path = "../urihim", editable = true }
+uriocr = { path = "../uriocr", editable = true }
+urillm = { path = "../urillm", editable = true }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["urikvmedge*"]
+
+[project.scripts]
+urisys-kvm = "urikvmedge.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
