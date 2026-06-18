@@ -1,12 +1,12 @@
-"""KVM edge CLI — generic command surface from the shared urisysedge.cli builder;
-pack composition lives in .runtime (urisysedge.compose)."""
+"""KVM edge CLI — generic command surface from the shared uri_control.edge.cli builder;
+pack composition lives in .runtime (uri_control.edge.compose)."""
 
 from __future__ import annotations
 
 import argparse
 import os
 
-from urisysedge.cli import build_edge_cli
+from uri_control.edge.cli import build_edge_cli
 
 from .runtime import build_runtime as _build_runtime, load_urisys_env
 

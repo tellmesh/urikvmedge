@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from urisysedge import compose
-from urisysedge.runtime import Runtime, load_json, run_flow, serve
-from urisysedge.env import load_urisys_env
+from uri_control.edge.runtime import compose
+from uri_control.edge.runtime import Runtime, load_json, run_flow, serve
+from uri_control.edge.env import load_urisys_env
 
 
 def build_runtime(args) -> Runtime:
